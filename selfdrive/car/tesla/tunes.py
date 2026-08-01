@@ -45,9 +45,9 @@ ACCEL_MAX_LOOKUP_V  = [[0.3, 0.7, 0.9,  0.7,  0.6,  0.5], #1-Chill
                        [0.3, 0.9, 1.2,  1.0,  0.8,  0.6], #2-Standard
                        [0.3, 1.6, 1.9,  1.5,  1.2,  1.0], #3-MadMax
 ]
-ACCEL_AP_MAX_LOOKUP_V  = [[2.0, 1.8, 1.2,  0.7,  0.6,  0.5], #1-Chill
-                          [2.2, 2.0, 1.4,  1.0,  0.8,  0.6], #2-Standard
-                          [2.5, 2.3, 1.9,  1.5,  1.2,  1.0], #3-MadMax
+ACCEL_AP_MAX_LOOKUP_V  = [[0.3, 0.7, 1.2,  0.7,  0.6,  0.5], #1-Chill
+                          [0.4, 0.9, 1.4,  1.0,  0.8,  0.6], #2-Standard
+                          [0.5, 1.2, 1.9,  1.5,  1.2,  1.0], #3-MadMax
 ]
 ACCEL_MIN_LOOKUP_V =  [TESLA_MIN_ACCEL, TESLA_MIN_ACCEL, TESLA_MIN_ACCEL, TESLA_MIN_ACCEL, TESLA_MIN_ACCEL, TESLA_MIN_ACCEL]
 ACCEL_REG_LOOKUP_V =  [ -1.5, -1.5, -1.5, -1.5, -1.5, -1.5]
@@ -59,8 +59,8 @@ def set_long_tune(tune, name):
   if name == LongTunes.PEDAL:
     tune.kpBP = [0.0, 5.0, 22.0, 35.0]
     tune.kiBP = [0.0, 5.0, 22.0, 35.0]
-    tune.kpV = [0.75, 0.75, 0.75, 0.75]
-    tune.kiV = [0.07, 0.07, 0.07, 0.07]
+    tune.kpV = [0.35, 0.50, 0.75, 0.75]
+    tune.kiV = [0.02, 0.02, 0.02, 0.02]
   # Default longitudinal tune
   elif name == LongTunes.IBST:
     tune.kpBP = [0.0, 5.0, 22.0, 35.0]

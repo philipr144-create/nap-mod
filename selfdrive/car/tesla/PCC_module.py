@@ -24,7 +24,7 @@ MAX_PEDAL_VALUE_AVG = 100
 MAX_BRAKE_VALUE = 1. #ibooster fully pressed BBTODO determine the exact value we need
 
 PEDAL_HYST_GAP = (
-    1.0  # don't change pedal command for small oscilalitons within this value
+    0.25  # don't change pedal command for small oscilalitons within this value
 )
 
 
