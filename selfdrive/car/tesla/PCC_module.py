@@ -320,7 +320,7 @@ class PCCController:
         ACCEL_LOOKUP_V = [MIN_PEDAL_REGEN_VALUE, ZERO_ACCEL, MAX_PEDAL_VALUE]
 
         # Cap the pedal to make acceleration smoother with just one pedal profile
-        PEDAL_MAX_DOWN = MAX_PEDAL_VALUE * _DT / 0.4
+        PEDAL_MAX_DOWN = MAX_PEDAL_VALUE * _DT / 1.2  # Smoothed release to kill oscillation
         PEDAL_MAX_UP = ((MAX_PEDAL_VALUE - self.prev_tesla_pedal) * _DT) / 6.0  # Smoothed for Exp mode
 
         BRAKE_LOOKUP_BP = [-4.5, 0.]
