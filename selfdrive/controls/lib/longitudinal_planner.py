@@ -20,7 +20,7 @@ from selfdrive.car.modules.CFG_module import load_bool_param,load_float_param
 
 LON_MPC_STEP = 0.2  # first step is 0.2s
 A_CRUISE_MIN = -1.2
-A_CRUISE_MAX_VALS = [1.6, 1.2, 0.8, 0.6]
+A_CRUISE_MAX_VALS = [1.6, 1.4, 1.1, 0.9]
 A_CRUISE_MAX_BP = [0., 10.0, 25., 40.]
 
 # Lookup table for turns
@@ -77,8 +77,8 @@ class LongitudinalPlanner:
   @staticmethod
   def parse_model(model_msg, model_error, v_ego,enable_turn_slowdown,turn_slowdown_factor):
     if (len(model_msg.position.x) == 33 and
-       len(model_msg.velocity.x) == 33 and
-       len(model_msg.acceleration.x) == 33):
+        len(model_msg.velocity.x) == 33 and
+        len(model_msg.acceleration.x) == 33):
       x = np.interp(T_IDXS_MPC, ModelConstants.T_IDXS, model_msg.position.x) - model_error * T_IDXS_MPC
       v = np.interp(T_IDXS_MPC, ModelConstants.T_IDXS, model_msg.velocity.x) - model_error
       a = np.interp(T_IDXS_MPC, ModelConstants.T_IDXS, model_msg.acceleration.x)
@@ -114,12 +114,8 @@ class LongitudinalPlanner:
     # No change cost when user is controlling the speed, or when standstill
     prev_accel_constraint = not (reset_state or sm['carState'].standstill)
 
-    if self.mpc.mode == 'acc':
-      accel_limits = [A_CRUISE_MIN, get_max_accel(v_ego)]
-      accel_limits_turns = limit_accel_in_turns(v_ego, sm['carState'].steeringAngleDeg, accel_limits, self.CP)
-    else:
-      accel_limits = [ACCEL_MIN, ACCEL_MAX]
-      accel_limits_turns = [ACCEL_MIN, ACCEL_MAX]
+    accel_limits = [A_CRUISE_MIN, get_max_accel(v_ego)]
+    accel_limits_turns = limit_accel_in_turns(v_ego, sm['carState'].steeringAngleDeg, accel_limits, self.CP)
 
     if reset_state:
       self.v_desired_filter.x = v_ego
@@ -148,6 +144,18 @@ class LongitudinalPlanner:
     self.v_desired_trajectory = self.v_desired_trajectory_full[:CONTROL_N]
     self.a_desired_trajectory = self.a_desired_trajectory_full[:CONTROL_N]
     self.j_desired_trajectory = np.interp(ModelConstants.T_IDXS[:CONTROL_N], T_IDXS_MPC[:-1], self.mpc.j_solution)
+
+    # TINKLA MOD: Smooth longitudinal control and boost acceleration (Experimental Mode Only)
+    if sm['controlsState'].experimentalMode:
+      if v_ego < v_cruise and self.a_desired_trajectory[0] > 0.1:
+        self.a_desired_trajectory = self.a_desired_trajectory * 1.25
+        
+      ALPHA = 0.15
+      if not hasattr(self, 'filtered_a_trajectory'):
+        self.filtered_a_trajectory = self.a_desired_trajectory
+        
+      self.filtered_a_trajectory = (ALPHA * self.a_desired_trajectory) + ((1.0 - ALPHA) * self.filtered_a_trajectory)
+      self.a_desired_trajectory = self.filtered_a_trajectory
 
     # TODO counter is only needed because radar is glitchy, remove once radar is gone
     self.fcw = self.mpc.crash_cnt > 2 and not sm['carState'].standstill
